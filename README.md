@@ -6,8 +6,10 @@
 |---|---|
 | [`bzsupport-triage`](skills/bzsupport-triage/SKILL.md) | Reads an inbox queue or saved view, proposes a category, priority, assignee or group and tags for each ticket, and applies them once you approve. |
 | [`bzsupport-reply`](skills/bzsupport-reply/SKILL.md) | Drafts a reply to a ticket from the conversation, the customer's history, the knowledge base and your canned replies, and sends it once you approve the wording. |
+| [`bzsupport-report`](skills/bzsupport-report/SKILL.md) | Reports on a period: volume, response and resolution times, SLA breaches, satisfaction and the busiest topics, compared with the period before. Read-only. |
+| [`bzsupport-kb-gaps`](skills/bzsupport-kb-gaps/SKILL.md) | Finds questions customers keep asking that the knowledge base doesn't answer well, and drafts articles from the answers agents already gave. Nothing is published, and a live article changes only once you approve the new text. |
 
-Neither skill changes a ticket or emails a customer without asking you first.
+No skill changes a ticket or a live article or emails a customer without asking you first, and none publishes an article: that stays with you, in the app.
 
 ## Connect the MCP server
 

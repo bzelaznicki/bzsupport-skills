@@ -1,7 +1,7 @@
 {
   "name": "bzsupport",
-  "description": "Skills for working a bzSupport helpdesk through its MCP server: inbox triage and ticket replies.",
-  "version": "0.1.0",
+  "description": "Skills for working a bzSupport helpdesk through its MCP server: inbox triage, ticket replies, reports and knowledge-base gaps.",
+  "version": "0.2.0",
   "author": { "name": "bzSupport" },
   "homepage": "https://onbz.support",
   "repository": "https://github.com/bzelaznicki/bzsupport-skills",

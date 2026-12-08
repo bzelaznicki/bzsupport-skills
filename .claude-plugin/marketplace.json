@@ -5,7 +5,7 @@
     {
       "name": "bzsupport",
       "source": "./",
-      "description": "Skills for working a bzSupport helpdesk through its MCP server: inbox triage and ticket replies."
+      "description": "Skills for working a bzSupport helpdesk through its MCP server: inbox triage, ticket replies, reports and knowledge-base gaps."
     }
   ]
 }
