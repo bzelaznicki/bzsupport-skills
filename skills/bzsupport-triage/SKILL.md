@@ -46,6 +46,6 @@ Done when every approved change appears in a tool result. Report the tickets eac
 
 ## 6. Next page
 
-Ask whether to continue. Tickets you assigned have left the `unassigned` queue, so read it again from `offset: 0`. For other queues and views, advance `offset` by the page size.
+Ask whether to continue. Keep the numbers of every ticket you've handled, changed or left as is. The changes you made can move tickets in or out of the queue or view and shift the rest, so a plain `offset` step skips some. Read again from `offset: 0` and page forward, passing over handled tickets, until you have up to 25 tickets you haven't handled or reach the end of the queue. That set is the next page.
 
 Drafting replies is a separate job: the `bzsupport-reply` skill covers it.
