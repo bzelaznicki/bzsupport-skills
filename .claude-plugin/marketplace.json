@@ -1,0 +1,11 @@
+{
+  "name": "bzsupport",
+  "owner": { "name": "bzSupport" },
+  "plugins": [
+    {
+      "name": "bzsupport",
+      "source": "./",
+      "description": "Skills for working a bzSupport helpdesk through its MCP server: inbox triage and ticket replies."
+    }
+  ]
+}

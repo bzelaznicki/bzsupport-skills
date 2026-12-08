@@ -1,0 +1,33 @@
+# bzSupport skills
+
+[Agent Skills](https://agentskills.io) for working a [bzSupport](https://onbz.support) helpdesk through its MCP server.
+
+| Skill | What it does |
+|---|---|
+| [`bzsupport-triage`](skills/bzsupport-triage/SKILL.md) | Reads an inbox queue or saved view, proposes a category, priority, assignee or group and tags for each ticket, and applies them once you approve. |
+| [`bzsupport-reply`](skills/bzsupport-reply/SKILL.md) | Drafts a reply to a ticket from the conversation, the customer's history, the knowledge base and your canned replies, and sends it once you approve the wording. |
+
+Neither skill changes a ticket or emails a customer without asking you first.
+
+## Connect the MCP server
+
+The skills call the bzSupport MCP server, so connect it first. Each workspace has its own server at `https://<workspace>.onbz.support/mcp`. Your assistant signs in with OAuth and acts as you, with your permissions, in that workspace only. MCP access comes with the Pro plan and above.
+
+- **Claude Code:** `claude mcp add --transport http bzsupport https://<workspace>.onbz.support/mcp`
+- **Claude (web and desktop):** Settings → Connectors → Add custom connector, with the same URL.
+
+## Install the skills
+
+- **Claude Code:**
+  ```
+  /plugin marketplace add bzelaznicki/bzsupport-skills
+  /plugin install bzsupport@bzsupport
+  ```
+- **Other agents that read Agent Skills:** `npx skills add bzelaznicki/bzsupport-skills`, or copy the `skills/` folders to where your agent loads skills.
+- **Claude (web and desktop):** download a skill's folder as a zip and upload it under Settings → Capabilities → Skills.
+
+bzSupport also lists the skills at `https://onbz.support/.well-known/agent-skills/index.json`.
+
+## Contributing
+
+This repository is a read-only mirror: changes made here are overwritten. To suggest a change or report a problem, open an issue.
