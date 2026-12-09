@@ -13,7 +13,7 @@ No skill changes a ticket or a live article or emails a customer without asking 
 
 ## Connect the MCP server
 
-The skills call the bzSupport MCP server, so connect it first. Each workspace has its own server at `https://<workspace>.onbz.support/mcp`. Your assistant signs in with OAuth and acts as you, with your permissions, in that workspace only. MCP access comes with the Pro plan and above.
+The skills call the bzSupport MCP server, so connect it first. Each workspace has its own server at `https://<workspace>.onbz.support/mcp`. Your assistant signs in with OAuth and acts as you, with your permissions, in that workspace only. MCP access over OAuth comes with every plan, with no per-call fees.
 
 - **Claude Code:** `claude mcp add --transport http bzsupport https://<workspace>.onbz.support/mcp`
 - **Claude (web and desktop):** Settings → Connectors → Add custom connector, with the same URL.
