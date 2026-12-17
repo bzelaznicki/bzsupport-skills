@@ -11,7 +11,7 @@ Every fact in the reply comes from a source you read in this run: the ticket, th
 
 ## 1. Read the ticket
 
-Call `get_ticket` with the ticket number. Find the customer's latest message and the question it leaves open. Read the internal notes too: they hold what colleagues already found or promised.
+Call `get_ticket` with the ticket number. Find the customer's latest message and the question it leaves open. If `opening` is `internal`, only internal notes are allowed. Read the internal notes too: they hold what colleagues already found or promised.
 
 If the last public message is from an agent, the customer hasn't answered yet. Ask the user whether they want a follow-up before drafting one.
 
@@ -51,6 +51,6 @@ Wait for the user to approve or edit it. Any edit means showing the new text aga
 
 ## 6. Send
 
-Call `add_ticket_message` with the approved text as `body`, `internal` as agreed, `status` if the user approved one, and `response_template_ids` for each template used. Report the ticket's status from the result.
+Call `add_ticket_message` with the approved text as `body`, `internal` as agreed, `status` if the user approved one, and `response_template_ids` for each template used. Report the ticket status and the `delivery` result. A queued email is awaiting processing. Use `get_ticket` to check the message again by ID. Only `sent` confirms handoff to the email service. Never claim inbox delivery or automatically retry a saved message.
 
 Changing the ticket's category, priority, assignee or tags is a separate job: the `bzsupport-triage` skill covers it.
