@@ -51,6 +51,8 @@ Wait for the user to approve or edit it. Any edit means showing the new text aga
 
 ## 6. Send
 
+For a public reply, include the `revision` from the `get_ticket` you used to draft and a new UUID as `idempotency_key`. If a macro changed the ticket, read it again before drafting. If the conversation changed, keep the draft, call `get_ticket` again, review the changes and get fresh approval. Never just replace the revision and send. If the result was lost, retry with the same connection, key and arguments.
+
 Call `add_ticket_message` with the approved text as `body`, `internal` as agreed, `status` if the user approved one, and `response_template_ids` for each template used. Report the ticket status and the `delivery` result. A queued email is awaiting processing. Use `get_ticket` to check the message again by ID. Only `sent` confirms handoff to the email service. Never claim inbox delivery or automatically retry a saved message.
 
 Changing the ticket's category, priority, assignee or tags is a separate job: the `bzsupport-triage` skill covers it.
