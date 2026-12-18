@@ -11,7 +11,7 @@ Every fact in the reply comes from a source you read in this run: the ticket, th
 
 ## 1. Read the ticket
 
-Call `get_ticket` with the ticket number. Find the customer's latest message and the question it leaves open. If `opening` is `internal`, only internal notes are allowed. Read the internal notes too: they hold what colleagues already found or promised.
+Call `get_ticket` with the ticket number. Check `context.actions`, the sender and channel, and the unanswered message IDs in `context.outstanding`. Use `before` with `olderCursor` for earlier history and `since` with `changesCursor` to refresh. Drain `moreChanges` before drafting. Find the customer's latest message and the question it leaves open. If `opening` is `internal`, only internal notes are allowed. Read the internal notes too: they hold what colleagues already found or promised.
 
 If the last public message is from an agent, the customer hasn't answered yet. Ask the user whether they want a follow-up before drafting one.
 
@@ -53,6 +53,6 @@ Wait for the user to approve or edit it. Any edit means showing the new text aga
 
 For a public reply, include the `revision` from the `get_ticket` you used to draft and a new UUID as `idempotency_key`. If a macro changed the ticket, read it again before drafting. If the conversation changed, keep the draft, call `get_ticket` again, review the changes and get fresh approval. Never just replace the revision and send. If the result was lost, retry with the same connection, key and arguments.
 
-Call `add_ticket_message` with the approved text as `body`, `internal` as agreed, `status` if the user approved one, and `response_template_ids` for each template used. Report the ticket status and the `delivery` result. A queued email is awaiting processing. Use `get_ticket` to check the message again by ID. Only `sent` confirms handoff to the email service. Never claim inbox delivery or automatically retry a saved message.
+Call `add_ticket_message` with the approved text as `body`, `internal` as agreed, `status` if the user approved one, and `response_template_ids` for each template used. Report the ticket status and the `delivery` result. A queued email is awaiting processing. Use `get_ticket` to check the message again by ID. `sent` confirms handoff to the email service. `delivered` means the receiving mail server accepted the message. `bounced` means delivery failed. Never claim inbox delivery or automatically retry a saved message.
 
 Changing the ticket's category, priority, assignee or tags is a separate job: the `bzsupport-triage` skill covers it.
