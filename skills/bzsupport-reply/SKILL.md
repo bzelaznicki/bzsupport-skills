@@ -13,7 +13,22 @@ Every fact in the reply comes from a source you read in this run: the ticket, th
 
 Call `get_ticket` with the ticket number. Check `context.actions`, the sender and channel, and the unanswered message IDs in `context.outstanding`. Use `before` with `olderCursor` for earlier history and `since` with `changesCursor` to refresh. Drain `moreChanges` before drafting. Find the customer's latest message and the question it leaves open. If `opening` is `internal`, only internal notes are allowed. Read the internal notes too: they hold what colleagues already found or promised.
 
-Check `context.claim`. If another member or connection is working on the ticket, ask before taking over. When reserving a reply, call `manage_ticket_claim` with `action: claim` and read the ticket again. Use the latest claim version to renew, release or explicitly take over. Claims last 15 minutes. A public reply releases yours. Release it yourself when abandoning the draft.
+If this connection offers `poll_agent_work`, it is a workspace agent. Poll every minute while ready. Work only on returned ticket numbers. Skip steps 2 and 3 and draft from the ticket history. Do not fetch other records or suggest a status from workspace options. Follow `context.actions` and use the latest claim version to renew before 15 minutes or release it. Send `offline: true` when stopping.
+
+A public reply immediately ends a workspace agent's claim, even if delivery later fails, bounces or is suppressed. Do not resend the reply, add a note or release the old claim. Eligible tickets return to the queue and another worker may receive them.
+
+Releasing a workspace agent's claim returns the ticket to its configured fallback queue or the general unassigned queue. Another worker may pick it up. Do not assume a person has taken over.
+
+On a fresh allocation, check the latest public message in this conversation, ignoring automation and internal notes. Handle a newer customer message normally, even if a note documents an earlier failure. Never resend the failed reply.
+
+If the latest public message is a failed, bounced or suppressed reply, flag the ticket for human review.
+
+- Check internal notes, including earlier pages, for the failed message ID. If the failure is undocumented and `context.actions` allows `note`, add one internal note with the ID and delivery outcome.
+- Even if the note already existed, release the current claim using the latest `context.claim.version` when `context.actions` allows `release`. For this failure, a fallback with workspace agents is bypassed in favor of the general unassigned queue.
+
+If public replies are disabled or nobody can approve a draft, check for an existing draft before leaving one in an internal note. Release the current claim if allowed.
+
+For personal connections, check `context.claim`. If another member or connection is working on the ticket, ask before taking over. When reserving a reply, call `manage_ticket_claim` with `action: claim` and read the ticket again. Use the latest claim version to renew, release or explicitly take over. Claims last 15 minutes. A public reply releases yours. Release it yourself when abandoning the draft.
 
 If the last public message is from an agent, the customer hasn't answered yet. Ask the user whether they want a follow-up before drafting one.
 
@@ -47,7 +62,7 @@ Show the user:
 - the draft, exactly as it would be sent;
 - the sources it relies on (article numbers, template names, earlier tickets);
 - whether it goes out as a public reply or an internal note;
-- for a public reply, a status to set after sending, usually one marked `isPending` in `list_workspace_options`.
+- for a public reply through a personal connection, a status to set after sending, usually one marked `isPending` in `list_workspace_options`.
 
 Wait for the user to approve or edit it. Any edit means showing the new text again.
 
