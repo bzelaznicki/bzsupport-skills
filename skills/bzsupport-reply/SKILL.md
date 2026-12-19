@@ -7,7 +7,7 @@ compatibility: Needs the bzSupport MCP server connected to a workspace, as a mem
 
 # Reply to a bzSupport ticket
 
-Every fact in the reply comes from a source you read in this run: the ticket, the customer's records, a knowledge-base article or a canned reply. Nothing reaches the customer until the user has approved the exact text.
+Every fact in the reply comes from a source you read in this run: the ticket, the customer's records, a knowledge-base article or a canned reply. Personal assistants need the user to approve the exact text. Workspace agents follow the reply policy below.
 
 ## 1. Read the ticket
 
@@ -28,7 +28,7 @@ If the latest public message is a failed, bounced or suppressed reply, flag the 
 - Check internal notes, including earlier pages, for the failed message ID. If the failure is undocumented and `context.actions` allows `note`, add one internal note with the ID and delivery outcome.
 - Even if the note already existed, release the current claim using the latest `context.claim.version` when `context.actions` allows `release`. For this failure, a fallback with workspace agents is bypassed in favor of the general unassigned queue.
 
-If public replies are disabled or nobody can approve a draft, check for an existing draft before leaving one in an internal note. Release the current claim if allowed.
+For a workspace agent, send a routine text reply directly only when the poll returns `replyPolicy: text_only` and the current actions include `reply`. For all other public replies, including any files or status change, request approval as in step 5. If no reviewer is available, check for an existing draft before leaving an internal note and release the current claim if allowed.
 
 For personal connections, check `context.claim`. If another member or connection is working on the ticket, ask before taking over. When reserving a reply, call `manage_ticket_claim` with `action: claim` and read the ticket again. Use the latest claim version to renew, release or explicitly take over. Claims last 15 minutes. A public reply releases yours. Release it yourself when abandoning the draft.
 
@@ -59,7 +59,11 @@ Done when you can answer the customer's question from these sources, or you know
 
 ## 5. Get approval
 
-Show the user:
+For a saved proposal, call `manage_reply_proposal` with `action: propose`, ticket number, latest revision, reviewer `target_id`, future `due_at` with offset, full `body` and private `sources`. Stage files in an internal note first and re-read before including `attachment_ids`. You may propose a `status`. A personal connection may instead select a shared `macro_id` for changes that depend on the send. Do not call `apply_macro` for these changes. Stop after proposing. The reviewer now owns the decision.
+
+For an incoming review, read `context.nextAction.proposal` and the evidence. Verify the audience, files, proposed text and changes with the reviewer. On their instructions use `edit` with the full revised body or `return` with feedback. Re-read after editing. Only after explicit confirmation call `approve` with the latest revision. This sends the saved response. Never send it again through `add_ticket_message`. Return stale drafts for changes and check the timeline before retrying an uncertain approval.
+
+For a direct reply by a personal assistant, show the user:
 
 - the draft, exactly as it would be sent;
 - the sources it relies on (article numbers, template names, earlier tickets);
@@ -70,7 +74,7 @@ Wait for the user to approve or edit it. Any edit means showing the new text aga
 
 ## 6. Send
 
-For a public reply, include the `revision` from the `get_ticket` you used to draft and a new UUID as `idempotency_key`. If a macro changed the ticket, read it again before drafting. If the conversation changed, keep the draft, call `get_ticket` again, review the changes and get fresh approval. Never just replace the revision and send. If the result was lost, retry with the same connection, key and arguments.
+For a direct public reply, include the `revision` from the `get_ticket` you used to draft and a new UUID as `idempotency_key`. If a macro changed the ticket, read it again before drafting. If the conversation changed, keep the draft, call `get_ticket` again, review the changes and get fresh approval. Never just replace the revision and send. If the result was lost, retry with the same connection, key and arguments.
 
 Call `add_ticket_message` with the approved text as `body`, `internal` as agreed, `status` if the user approved one, and `response_template_ids` for each template used. Report the ticket status and the `delivery` result. A queued email is awaiting processing. Use `get_ticket` to check the message again by ID. `sent` confirms handoff to the email service. `delivered` means the receiving mail server accepted the message. `bounced` means delivery failed. Never claim inbox delivery or automatically retry a saved message.
 
