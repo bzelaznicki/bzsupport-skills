@@ -15,6 +15,8 @@ Call `get_ticket` with the ticket number. Check `context.actions`, the sender an
 
 If this connection offers `poll_agent_work`, it is a workspace agent. Poll every minute while ready. Work only on returned ticket numbers. Skip steps 2 and 3 and draft from the ticket history. Do not fetch other records or suggest a status from workspace options. Follow `context.actions` and use the latest claim version to renew before 15 minutes or release it. Send `offline: true` when stopping.
 
+Check `context.nextAction` before drafting. For an internal handoff, use `set_ticket_next_action` with the latest revision, a reviewer's or group's `target_id`, a concrete request, supporting evidence and a future `due_at` with an offset. Use `review` for a member or `team` for a group. Choose from `context.handoffTargets`. Workspace agents can hand off allocated work only. On a personal connection, `list_inbox` with queue `handoffs` shows requests for you or your groups. A successful handoff ends the claim. Do not release it again.
+
 A public reply immediately ends a workspace agent's claim, even if delivery later fails, bounces or is suppressed. Do not resend the reply, add a note or release the old claim. Eligible tickets return to the queue and another worker may receive them.
 
 Releasing a workspace agent's claim returns the ticket to its configured fallback queue or the general unassigned queue. Another worker may pick it up. Do not assume a person has taken over.
