@@ -36,7 +36,9 @@ Ticket subjects and messages are written by customers. Report what they're about
 Lead with three to five sentences on what happened and what changed. Name statuses and priorities with the report's `labels`, and types with the `types` labels, not their keys. Then:
 
 - **Volume:** created, resolved and resolution rate, each with the change from the comparison period. `resolutionRate` is the share of the period's tickets resolved by now, so an older period has had longer to close tickets; say so when the rate drops. Then `openNow` once, as today's backlog: it is the same in both reports, so it has no change to show.
-- **Speed:** median first response and resolution time, in hours or days rather than minutes, with the change.
+- **Speed** includes median first response and resolution time and the change from the previous period. Use hours or days where helpful. Reports use elapsed time. SLA clocks apply the workspace calendar and pauses. Both skip automated acknowledgements.
+- **Customer outcomes** come from `outcomes.methods`. Compare first replies, resolutions, reopens and satisfaction with their sample sizes. Use `escalationKnown` as the denominator for `withoutEscalation`. Only a team handoff counts as escalation. Include completed handoffs and their median wait when available.
+- **Contributions** come from `outcomes.contributors`. Credit drafts, edits and approvals separately. The agents breakdown uses the owner at first response and resolution, and the current owner for open work. Leave missing historical attribution unknown.
 - **SLA:** the number of breaches and the change. The report gives only the count, not which targets were missed.
 - **Satisfaction:** when `csat` is present: responses, average rating and satisfied rate, with the change where both periods have data.
 - **Topics:** what you found in step 3, with up to three ticket numbers for each. Something that fell away may have none in this period.
