@@ -4,12 +4,15 @@
 
 | Skill | What it does |
 |---|---|
+| [`bzsupport-focus`](skills/bzsupport-focus/SKILL.md) | “What should I work on next?” Checks ranked tickets for SLA risk, unanswered messages and active claims. Reserves a ticket on request. |
+| [`bzsupport-handoff`](skills/bzsupport-handoff/SKILL.md) | “Ask Billing to check both charges by Friday at noon.” Records who acts next and when, keeping the ticket owner in place. |
+| [`bzsupport-review`](skills/bzsupport-review/SKILL.md) | “Which replies need my approval?” Checks saved proposals in My handoffs. You can edit, return or explicitly approve a reply for sending. |
 | [`bzsupport-triage`](skills/bzsupport-triage/SKILL.md) | Reads an inbox queue or saved view, proposes a category, priority, assignee or group and tags for each ticket, and applies them once you approve. |
 | [`bzsupport-reply`](skills/bzsupport-reply/SKILL.md) | Drafts a reply to a ticket from the conversation, the customer's history, the knowledge base and your canned replies, and sends it once you approve the wording. |
 | [`bzsupport-report`](skills/bzsupport-report/SKILL.md) | Reports on a period: volume, response and resolution times, SLA breaches, satisfaction and the busiest topics, compared with the period before. Read-only. |
 | [`bzsupport-kb-gaps`](skills/bzsupport-kb-gaps/SKILL.md) | Finds questions customers keep asking that the knowledge base doesn't answer well, and drafts articles from the answers agents already gave. Nothing is published, and a live article changes only once you approve the new text. |
 
-No skill changes a ticket or a live article or emails a customer without asking you first, and none publishes an article: that stays with you, in the app.
+On personal connections, you approve ticket changes and customer replies. Publishing articles stays with you in the app. Workspace agents can use the reply and handoff skills on allocated tickets under their configured policy. Direct replies require text-only permission. Only a designated human reviewer can approve a saved reply.
 
 ## Connect the MCP server
 
