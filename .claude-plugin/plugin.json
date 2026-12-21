@@ -1,7 +1,7 @@
 {
   "name": "bzsupport",
   "description": "Skills for working a bzSupport helpdesk through its MCP server: ranked work, triage, handoffs, replies, approvals, reports and knowledge-base gaps.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": { "name": "bzSupport" },
   "homepage": "https://onbz.support",
   "repository": "https://github.com/bzelaznicki/bzsupport-skills",

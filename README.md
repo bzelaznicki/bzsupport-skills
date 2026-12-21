@@ -12,7 +12,7 @@
 | [`bzsupport-report`](skills/bzsupport-report/SKILL.md) | Reports on a period: volume, response and resolution times, SLA breaches, satisfaction and the busiest topics, compared with the period before. Read-only. |
 | [`bzsupport-kb-gaps`](skills/bzsupport-kb-gaps/SKILL.md) | Finds questions customers keep asking that the knowledge base doesn't answer well, and drafts articles from the answers agents already gave. Nothing is published, and a live article changes only once you approve the new text. |
 
-On personal connections, you approve ticket changes and customer replies. Publishing articles stays with you in the app. Workspace agents can use the reply and handoff skills on allocated tickets under their configured policy. Their role and ticket access decide which customers, articles and earlier tickets they can look up. Direct replies require text-only permission. Only a designated human reviewer can approve a saved reply.
+On personal connections, you approve ticket changes and customer replies. Publishing articles stays with you in the app. Workspace agents can use the reply and handoff skills on allocated tickets under their configured policy. Their role and ticket access decide which customers, articles and earlier tickets they can look up. Each agent's rules decide which replies it sends without approval and which statuses and fields it may set. Only a designated human reviewer can approve a saved reply.
 
 ## Connect the MCP server
 
