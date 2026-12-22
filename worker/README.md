@@ -39,14 +39,18 @@ Give it the [`bzsupport-worker`](../skills/bzsupport-worker/SKILL.md) and [`bzsu
 | Variable | Default | |
 |---|---|---|
 | `BZSUPPORT_TICKET_MINUTES` | 30 | Longest a command may run on one ticket. |
-| `BZSUPPORT_POLL_MINUTES` | 1 | Time between polls. After five minutes without one, the agent's work is returned. |
-| `BZSUPPORT_RENEW_MINUTES` | 5 | Time between claim renewals. A claim lasts 15 minutes. |
+| `BZSUPPORT_POLL_MINUTES` | 1 | Longest time between polls, below 5. An agent that answers live chats polls every 10 seconds. After five minutes without one, the agent's work is returned. |
+| `BZSUPPORT_RENEW_MINUTES` | 5 | Time between claim renewals, below 15. A claim lasts 15 minutes. |
 | `BZSUPPORT_WEBHOOK_PORT` | off | Port to listen on for wake-up webhooks. |
 | `BZSUPPORT_WEBHOOK_SECRET` | | The signing secret from **Settings → Webhooks**. |
 
 How many tickets it works on at once is the agent's capacity in bzSupport.
 
 Run one worker per key. Two workers with the same key start duplicate commands, and when one stops, it returns the other's tickets too. When you deploy a new version, stop the old worker first. If you use a process manager, don't let it restart the worker after exit code 1: each restart would try three more tickets.
+
+## Answer live chats
+
+Turn on live chats in the agent's settings in bzSupport. The agent then takes chats nobody on the team has room for. Each visitor message starts one command, so a fast model and short instructions matter more here than for email. A visitor who waits five minutes for an answer goes back to the queue for a person.
 
 ## Start on new tickets at once
 

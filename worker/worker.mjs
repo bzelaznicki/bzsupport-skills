@@ -17,11 +17,13 @@ const commandEnv = { ...env };
 delete commandEnv.BZSUPPORT_WEBHOOK_SECRET;
 const separator = process.argv.indexOf('--');
 const command = separator === -1 ? [] : process.argv.slice(separator + 1);
-const minutes = (name, fallback) => {
+const minutes = (name, fallback, limit = Infinity) => {
     const value = Number(env[name] || fallback);
 
-    if (!(value > 0)) {
-        fail(`${name} must be a number of minutes above 0.`);
+    if (!(value > 0 && value < limit)) {
+        fail(
+            `${name} must be a number of minutes above 0${limit === Infinity ? '' : ` and below ${limit}`}.`,
+        );
     }
 
     return value * 60_000;
@@ -42,9 +44,10 @@ if (
     );
 }
 
-const pollEvery = minutes('BZSUPPORT_POLL_MINUTES', 1);
+// Five minutes without a poll returns the agent's work.
+const pollEvery = minutes('BZSUPPORT_POLL_MINUTES', 1, 5);
 // Claims last 15 minutes.
-const renewEvery = minutes('BZSUPPORT_RENEW_MINUTES', 5);
+const renewEvery = minutes('BZSUPPORT_RENEW_MINUTES', 5, 15);
 const ticketTimeout = minutes('BZSUPPORT_TICKET_MINUTES', 30);
 
 /** Tickets in a row a command failed on or left unfinished before the worker stops. */
@@ -55,6 +58,8 @@ const running = new Map();
 let failures = 0;
 let stopping = false;
 let polling = null;
+/** Sooner than pollEvery while the agent answers live chats. */
+let nextPoll = pollEvery;
 let pollAgain = false;
 let timer = null;
 
@@ -148,13 +153,14 @@ async function renew(number) {
  * over at the next poll. A claim with another id is a new allocation: the
  * customer answered while the command was finishing. That one is still to do.
  */
-async function release(number, claimId) {
+async function release(number, claimId, onSend) {
     const claim = await heldClaim(number);
 
     if (claim?.id !== claimId) {
         return false;
     }
 
+    onSend();
     await call('manage_ticket_claim', {
         number,
         action: 'release',
@@ -166,11 +172,20 @@ async function release(number, claimId) {
 
 /** Whether the command left the ticket unfinished. Tries a few times. */
 async function returnUnfinished(number, claimId) {
+    let sent = false;
+
     for (let attempt = 1; ; attempt++) {
         try {
-            return await release(number, claimId);
+            const released = await release(number, claimId, () => {
+                sent = true;
+            });
+
+            // An earlier try can have worked although its answer was lost.
+            return released || sent;
         } catch (error) {
             log(`#${number} not returned: ${error.message}`);
+            // Only a lost answer leaves open whether the ticket was returned.
+            sent &&= !error.refused;
 
             if (attempt === 5 || error.fatal || stopping) {
                 return true;
@@ -259,7 +274,10 @@ async function start(number) {
 }
 
 async function pollOnce() {
-    const { tickets, paused } = await call('poll_agent_work');
+    const { tickets, paused, pollSeconds } = await call('poll_agent_work');
+    nextPoll = pollSeconds
+        ? Math.min(pollEvery, pollSeconds * 1000)
+        : pollEvery;
 
     if (stopping) {
         return;
@@ -321,7 +339,7 @@ function poll() {
                 return;
             }
 
-            timer = setTimeout(poll, pollAgain ? 0 : pollEvery);
+            timer = setTimeout(poll, pollAgain ? 0 : nextPoll);
             pollAgain = false;
         });
 
