@@ -5,7 +5,7 @@
     {
       "name": "bzsupport",
       "source": "./",
-      "description": "Skills for working a bzSupport helpdesk through its MCP server: ranked work, triage, handoffs, replies, approvals, reports and knowledge-base gaps."
+      "description": "Skills for working a bzSupport helpdesk through its MCP server: ranked work, triage, handoffs, replies, approvals, workspace agents, reports and knowledge-base gaps."
     }
   ]
 }

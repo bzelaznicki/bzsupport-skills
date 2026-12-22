@@ -9,6 +9,7 @@
 | [`bzsupport-review`](skills/bzsupport-review/SKILL.md) | “Which replies need my approval?” Checks saved proposals in My handoffs. You can edit, return or explicitly approve a reply for sending. |
 | [`bzsupport-triage`](skills/bzsupport-triage/SKILL.md) | Reads an inbox queue or saved view, proposes a category, priority, assignee or group and tags for each ticket, and applies them once you approve. |
 | [`bzsupport-reply`](skills/bzsupport-reply/SKILL.md) | Drafts a reply to a ticket from the conversation, the customer's history, the knowledge base and your canned replies, and sends it once you approve the wording. |
+| [`bzsupport-worker`](skills/bzsupport-worker/SKILL.md) | One full work cycle for a workspace agent: read the allocated ticket, find the answer, then reply, propose a reply, ask a person or return it. |
 | [`bzsupport-report`](skills/bzsupport-report/SKILL.md) | Reports on a period: volume, response and resolution times, SLA breaches, satisfaction and the busiest topics, compared with the period before. Read-only. |
 | [`bzsupport-kb-gaps`](skills/bzsupport-kb-gaps/SKILL.md) | Finds questions customers keep asking that the knowledge base doesn't answer well, and drafts articles from the answers agents already gave. Nothing is published, and a live article changes only once you approve the new text. |
 
@@ -20,6 +21,10 @@ The skills call the bzSupport MCP server, so connect it first. Each workspace ha
 
 - **Claude Code:** `claude mcp add --transport http bzsupport https://<workspace>.onbz.support/mcp`
 - **Claude (web and desktop):** Settings → Connectors → Add custom connector, with the same URL.
+
+## Run a workspace agent
+
+A workspace agent takes tickets by itself, under its own name, with its own MCP key (Pro and above). [`worker/`](worker/README.md) has a small script that keeps one running with any AI command-line tool, for example Claude Code.
 
 ## Install the skills
 

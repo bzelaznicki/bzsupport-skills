@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "bzsupport": {
+            "type": "http",
+            "url": "${BZSUPPORT_URL}",
+            "headers": {
+                "Authorization": "Bearer ${BZSUPPORT_AGENT_KEY}"
+            }
+        }
+    }
+}
