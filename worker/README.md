@@ -42,6 +42,7 @@ Give it the [`bzsupport-worker`](../skills/bzsupport-worker/SKILL.md) and [`bzsu
 | `BZSUPPORT_POLL_MINUTES` | 1 | Longest time between polls, below 5. An agent that answers live chats polls every 10 seconds. After five minutes without one, the agent's work is returned. |
 | `BZSUPPORT_RENEW_MINUTES` | 5 | Time between claim renewals, below 15. A claim lasts 15 minutes. |
 | `BZSUPPORT_WEBHOOK_PORT` | off | Port to listen on for wake-up webhooks. |
+| `BZSUPPORT_WEBHOOK_HOST` | every address | Address to listen on. Use `127.0.0.1` when the HTTPS proxy runs on the same machine. |
 | `BZSUPPORT_WEBHOOK_SECRET` | | The signing secret from **Settings → Webhooks**. |
 
 How many tickets it works on at once is the agent's capacity in bzSupport.

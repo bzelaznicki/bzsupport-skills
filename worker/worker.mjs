@@ -50,6 +50,9 @@ const pollEvery = minutes('BZSUPPORT_POLL_MINUTES', 1, 5);
 const renewEvery = minutes('BZSUPPORT_RENEW_MINUTES', 5, 15);
 const ticketTimeout = minutes('BZSUPPORT_TICKET_MINUTES', 30);
 
+/** Largest webhook accepted, in bytes. */
+const MAX_WEBHOOK = 1_000_000;
+
 /** Tickets in a row a command failed on or left unfinished before the worker stops. */
 const MAX_FAILURES = 3;
 
@@ -368,6 +371,26 @@ async function shutdown(code, signOff = true) {
     process.exit(code);
 }
 
+/** What is wrong with a request before its body is read, as a status code. */
+function refusal({ method, headers }) {
+    if (method !== 'POST') {
+        return 405;
+    }
+
+    if (!headers['x-bzsupport-signature'] || !recent(headers)) {
+        return 401;
+    }
+
+    return Number(headers['content-length'] ?? 0) > MAX_WEBHOOK ? 413 : null;
+}
+
+function recent(headers) {
+    return (
+        Math.abs(Date.now() / 1000 - Number(headers['x-bzsupport-timestamp'])) <
+        300
+    );
+}
+
 function signed(headers, body) {
     const timestamp = headers['x-bzsupport-timestamp'] ?? '';
     const expected = Buffer.from(
@@ -376,46 +399,83 @@ function signed(headers, body) {
     const actual = Buffer.from(headers['x-bzsupport-signature'] ?? '');
 
     return (
-        Math.abs(Date.now() / 1000 - Number(timestamp)) < 300 &&
+        recent(headers) &&
         actual.length === expected.length &&
         timingSafeEqual(actual, expected)
     );
 }
 
 if (env.BZSUPPORT_WEBHOOK_PORT) {
-    createServer((request, response) => {
-        const chunks = [];
-        let size = 0;
-        request.on('data', (chunk) => {
-            size += chunk.length;
-
-            if (size > 1_000_000) {
-                request.destroy();
-
-                return;
-            }
-
-            chunks.push(chunk);
-        });
-        request.on('end', () => {
-            const body = Buffer.concat(chunks);
-            const valid =
-                request.method === 'POST' && signed(request.headers, body);
-            response.writeHead(valid ? 204 : 401).end();
-
-            if (
-                valid &&
-                !stopping &&
-                JSON.parse(body).type === 'ticket.agent_work_available'
-            ) {
-                void poll();
-            }
-        });
-    })
+    // Anyone who finds the port can connect. The limits keep that from using up
+    // the worker's memory; a webhook lost to them only waits for the next poll.
+    const server = createServer(
+        {
+            headersTimeout: 5_000,
+            requestTimeout: 10_000,
+            connectionsCheckingInterval: 1_000,
+        },
+        receiveWebhook,
+    );
+    server.maxConnections = 20;
+    server
         .on('error', (error) => fail(`Webhook port: ${error.message}`))
-        .listen(Number(env.BZSUPPORT_WEBHOOK_PORT), () =>
-            log(`Listening for webhooks on port ${env.BZSUPPORT_WEBHOOK_PORT}`),
+        .listen(
+            Number(env.BZSUPPORT_WEBHOOK_PORT),
+            env.BZSUPPORT_WEBHOOK_HOST || undefined,
+            () =>
+                log(
+                    `Listening for webhooks on port ${env.BZSUPPORT_WEBHOOK_PORT}`,
+                ),
         );
+}
+
+function receiveWebhook(request, response) {
+    const refused = refusal(request);
+
+    if (refused) {
+        response.writeHead(refused, { Connection: 'close' }).end();
+
+        return;
+    }
+
+    const chunks = [];
+    let size = 0;
+    request.on('data', (chunk) => {
+        size += chunk.length;
+
+        if (size > MAX_WEBHOOK) {
+            request.destroy();
+
+            return;
+        }
+
+        chunks.push(chunk);
+    });
+    request.on('end', () => {
+        const body = Buffer.concat(chunks);
+
+        if (!signed(request.headers, body)) {
+            response.writeHead(401).end();
+
+            return;
+        }
+
+        let event;
+
+        try {
+            event = JSON.parse(body);
+        } catch {
+            response.writeHead(400).end();
+
+            return;
+        }
+
+        response.writeHead(204).end();
+
+        if (!stopping && event?.type === 'ticket.agent_work_available') {
+            void poll();
+        }
+    });
 }
 
 process.on('SIGINT', () => void shutdown(0));
